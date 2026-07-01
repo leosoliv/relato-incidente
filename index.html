@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relato de Incidente — CSI</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 40%, #f0ecff 100%);
+    min-height: 100vh;
+    color: #1e1b4b;
+  }
+  .container { max-width: 640px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  .header { text-align: center; margin-bottom: 24px; }
+  .header-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; background: rgba(124,58,237,0.1);
+    border-radius: 20px; margin-bottom: 10px;
+    font-size: 12px; font-weight: 700; color: #6d28d9;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 26px; font-weight: 800; color: #1e1b4b;
+    margin: 6px 0 4px; line-height: 1.2;
+  }
+  .header p { font-size: 14px; color: #6b7280; margin: 0; }
+
+  .card {
+    background: #fff; border-radius: 16px;
+    padding: 20px 18px; margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(30,27,75,0.06);
+    border: 1px solid #ede9fe;
+  }
+  .card.highlight {
+    box-shadow: 0 4px 20px rgba(124,58,237,0.18);
+    border: 2px solid #7c3aed;
+  }
+
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .step-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 16px; font-weight: 800; color: #1e1b4b; margin: 0; line-height: 1.2; }
+  .step-sub { font-size: 12px; color: #6b7280; margin: 2px 0 0; }
+
+  label.field-label {
+    display: block; font-size: 12px; font-weight: 700;
+    color: #4c1d95; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .field { margin-bottom: 12px; }
+
+  input[type="text"], input[type="date"], input[type="time"],
+  select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 14px;
+    border: 1.5px solid #e5e7eb; border-radius: 10px;
+    outline: none; font-family: inherit; color: #1e1b4b;
+    background: #fafaff; transition: all 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #7c3aed; background: #fff;
+  }
+  textarea { resize: vertical; line-height: 1.5; min-height: 80px; }
+
+  .tipo-btn {
+    width: 100%; text-align: left; padding: 12px 14px;
+    background: #fafaff; color: #1e1b4b;
+    border: 1.5px solid #e5e7eb; border-radius: 10px;
+    cursor: pointer; margin-bottom: 8px;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .tipo-btn:hover { border-color: #a78bfa; background: #f5f3ff; }
+  .tipo-btn.selected {
+    background: #7c3aed; color: #fff; border-color: #7c3aed;
+  }
+  .tipo-btn-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .tipo-btn-desc { font-size: 12px; color: #6b7280; }
+  .tipo-btn.selected .tipo-btn-desc { color: rgba(255,255,255,0.85); }
+
+  .preview {
+    background: #1e1b4b; color: #e0e7ff;
+    border-radius: 10px; padding: 14px;
+    font-size: 12px; font-family: 'SF Mono', Monaco, Consolas, monospace;
+    white-space: pre-wrap; max-height: 320px; overflow-y: auto;
+    line-height: 1.55; margin-bottom: 14px;
+  }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 140px; padding: 12px 16px;
+    border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+  }
+  .btn-danger {
+    background: #fff; color: #ef4444;
+    border: 1.5px solid #fecaca;
+  }
+
+  .footer-note {
+    text-align: center; font-size: 11px;
+    color: #9ca3af; margin-top: 18px;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    background: #1e1b4b; color: #fff;
+    padding: 12px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ====== HISTÓRICO INLINE ====== */
+  .hist-tabs {
+    display: flex; gap: 6px; margin-bottom: 14px;
+  }
+  .hist-tab {
+    flex: 1; padding: 9px 10px; font-size: 13px; font-weight: 700;
+    background: #f5f3ff; color: #6d28d9;
+    border: 1.5px solid #ddd6fe; border-radius: 10px;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+    text-align: center;
+  }
+  .hist-tab:hover { background: #ede9fe; }
+  .hist-tab.active {
+    background: #7c3aed; color: #fff; border-color: #7c3aed;
+  }
+  .hist-tab .tab-count {
+    display: inline-block; margin-left: 6px;
+    background: rgba(255,255,255,0.25); color: inherit;
+    padding: 1px 7px; border-radius: 10px; font-size: 11px;
+  }
+  .hist-tab:not(.active) .tab-count {
+    background: #ddd6fe; color: #6d28d9;
+  }
+
+  .hist-toolbar {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .hist-toolbar input {
+    flex: 1; padding: 8px 12px;
+    font-size: 13px; border: 1.5px solid #e5e7eb;
+    border-radius: 8px; background: #fafaff; font-family: inherit;
+    outline: none;
+  }
+  .hist-toolbar input:focus { border-color: #7c3aed; background: #fff; }
+  .hist-toolbar-btn {
+    padding: 7px 11px; font-size: 12px; font-weight: 700;
+    background: #fff; color: #6d28d9;
+    border: 1.5px solid #ddd6fe; border-radius: 8px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .hist-toolbar-btn:hover { background: #f5f3ff; border-color: #a78bfa; }
+  .hist-toolbar-btn.danger { color: #ef4444; border-color: #fecaca; }
+  .hist-toolbar-btn.danger:hover { background: #fef2f2; }
+
+  .hist-panel { display: none; }
+  .hist-panel.active { display: block; }
+
+  .historico-empty {
+    text-align: center; padding: 24px 20px;
+    color: #9ca3af; font-size: 13px; line-height: 1.6;
+  }
+
+  .hist-item {
+    background: #fafaff; border: 1.5px solid #ede9fe;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+  }
+  .hist-item-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; flex-wrap: wrap; gap: 6px;
+  }
+  .hist-date { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .hist-tipo {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 700;
+  }
+  .hist-tipo.ato { background: #ede9fe; color: #6d28d9; }
+  .hist-tipo.golpe { background: #fef3c7; color: #92400e; }
+  .hist-tipo.outro { background: #f3f4f6; color: #374151; }
+  .hist-resumo {
+    font-size: 13px; color: #374151;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; line-height: 1.4; margin-bottom: 8px;
+  }
+  .hist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hist-btn {
+    padding: 5px 10px; font-size: 11px; font-weight: 700;
+    border: 1.5px solid #ddd6fe; border-radius: 6px;
+    background: #fff; color: #6d28d9; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .hist-btn:hover { background: #f5f3ff; }
+  .hist-btn.danger { color: #ef4444; border-color: #fecaca; }
+  .hist-btn.danger:hover { background: #fef2f2; }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 22px; }
+    .btn { min-width: 100%; }
+    .hist-tabs { flex-direction: column; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .actions, .hist-tabs, .hist-toolbar, .hist-actions { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">📝 CSI Operations</div>
+    <h1>Relato de Incidente</h1>
+    <p>Registre o caso do 1º contato para enviar ao 2º nível</p>
+  </div>
+
+  <!-- Tipo de Incidente -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-icon">🔍</div>
+      <div>
+        <div class="step-title">Tipo de Incidente</div>
+        <div class="step-sub">Classificação inicial do caso</div>
+      </div>
+    </div>
+    <div id="tiposIncidente"></div>
+  </div>
+
+  <!-- Relato -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-icon">💬</div>
+      <div>
+        <div class="step-title">Relato do Cliente</div>
+        <div class="step-sub">O que o cliente informou sobre o ocorrido</div>
+      </div>
+    </div>
+    <textarea id="relato" rows="7" placeholder="Descreva com as palavras do cliente: como percebeu as transações, se houve clique em link, ligação suspeita, instalação de app, perda do celular, etc."></textarea>
+  </div>
+
+  <!-- Preview & ações -->
+  <div class="card highlight" id="cardResultado" style="display:none;">
+    <div class="step-header">
+      <div class="step-icon">📤</div>
+      <div>
+        <div class="step-title">Relatório para o 2º Nível</div>
+        <div class="step-sub">Revise, copie ou salve no histórico</div>
+      </div>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="copiarRelatorio()">📋 Copiar</button>
+      <button class="btn btn-success" onclick="salvarNoHistorico()">💾 Salvar</button>
+      <button class="btn btn-danger" onclick="limpar()">🗑 Limpar</button>
+    </div>
+  </div>
+
+  <!-- Histórico inline -->
+  <div class="card" id="cardHistorico">
+    <div class="step-header">
+      <div class="step-icon">📚</div>
+      <div>
+        <div class="step-title">Histórico de Relatos</div>
+        <div class="step-sub" id="subHistorico">Relatos salvos neste navegador</div>
+      </div>
+    </div>
+
+    <!-- Abas -->
+    <div class="hist-tabs">
+      <button class="hist-tab active" id="tabTodos" onclick="mudarAba('todos')">
+        Todos <span class="tab-count" id="countTodos">0</span>
+      </button>
+      <button class="hist-tab" id="tabAto" onclick="mudarAba('ato')">
+        🔐 Invasão de Conta <span class="tab-count" id="countAto">0</span>
+      </button>
+      <button class="hist-tab" id="tabGolpe" onclick="mudarAba('golpe')">
+        ⚠️ Golpe <span class="tab-count" id="countGolpe">0</span>
+      </button>
+      <button class="hist-tab" id="tabOutros" onclick="mudarAba('outros')">
+        Outros <span class="tab-count" id="countOutros">0</span>
+      </button>
+    </div>
+
+    <!-- Barra de ferramentas -->
+    <div class="hist-toolbar">
+      <input type="text" id="buscaHist" placeholder="🔎 Buscar no histórico..." oninput="renderHistorico()">
+      <button class="hist-toolbar-btn" onclick="exportarTudo()">⬇ Exportar .txt</button>
+      <button class="hist-toolbar-btn danger" onclick="limparHistorico()">🗑</button>
+    </div>
+
+    <!-- Painéis -->
+    <div class="hist-panel active" id="panelTodos"></div>
+    <div class="hist-panel" id="panelAto"></div>
+    <div class="hist-panel" id="panelGolpe"></div>
+    <div class="hist-panel" id="panelOutros"></div>
+  </div>
+
+  <div class="footer-note">
+    Os dados ficam salvos apenas no seu navegador · Nada é enviado para servidores
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== DADOS ======
+const TIPOS_INCIDENTE = [
+  { value: 'ato',          label: 'Invasão de Conta',         desc: 'Dispositivo invasor ou acesso não autorizado' },
+  { value: 'golpe',        label: 'Golpe',                    desc: 'Engenharia social sem dispositivo invasor' },
+  { value: 'desacordo',    label: 'Desacordo Comercial',      desc: 'Produto/serviço não conforme' },
+  { value: 'pix_errado',   label: 'PIX Errado',               desc: 'Erro de digitação do cliente' },
+  { value: 'cancelamento', label: 'Cancelamento de Incidente',desc: 'Cliente solicita cancelamento' },
+];
+
+const STORAGE_KEY = 'csi_relatos_historico_v1';
+
+let estado = { tipoIncidente: '' };
+let abaAtiva = 'todos';
+
+// ====== HELPERS ======
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function tipoParaAba(tipoLabel) {
+  if (!tipoLabel) return 'outros';
+  const l = tipoLabel.toLowerCase();
+  if (l.includes('invasão') || l.includes('invasao')) return 'ato';
+  if (l.includes('golpe')) return 'golpe';
+  return 'outros';
+}
+
+// ====== RENDER: Tipo de Incidente ======
+function renderTipos() {
+  const container = document.getElementById('tiposIncidente');
+  container.innerHTML = '';
+  TIPOS_INCIDENTE.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tipo-btn' + (estado.tipoIncidente === t.value ? ' selected' : '');
+    btn.innerHTML =
+      '<div class="tipo-btn-title">' + escapeHtml(t.label) + '</div>' +
+      '<div class="tipo-btn-desc">' + escapeHtml(t.desc) + '</div>';
+    btn.onclick = () => {
+      estado.tipoIncidente = t.value;
+      renderTipos();
+      atualizarPreview();
+    };
+    container.appendChild(btn);
+  });
+}
+
+// ====== PREVIEW ======
+function gerarRelatorio() {
+  const linhas = [];
+  if (estado.tipoIncidente) {
+    const tipo = TIPOS_INCIDENTE.find(t => t.value === estado.tipoIncidente);
+    linhas.push('TIPO DE INCIDENTE: ' + (tipo ? tipo.label : estado.tipoIncidente));
+    linhas.push('');
+  }
+  const relato = document.getElementById('relato').value;
+  linhas.push('--- RELATO DO CLIENTE ---');
+  linhas.push(relato || '(não preenchido)');
+  return linhas.join('\n');
+}
+
+function temDados() {
+  return estado.tipoIncidente || document.getElementById('relato').value;
+}
+
+function atualizarPreview() {
+  const card = document.getElementById('cardResultado');
+  if (temDados()) {
+    card.style.display = 'block';
+    document.getElementById('preview').textContent = gerarRelatorio();
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+// ====== AÇÕES ======
+function copiarRelatorio() {
+  const texto = gerarRelatorio();
+  const temp = document.createElement('textarea');
+  temp.value = texto;
+  document.body.appendChild(temp);
+  temp.select();
+  try {
+    document.execCommand('copy');
+    showToast('✓ Copiado para a área de transferência');
+  } catch (e) {
+    showToast('✗ Não foi possível copiar');
+  }
+  document.body.removeChild(temp);
+}
+
+// ====== HISTÓRICO ======
+function lerHistorico() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function gravarHistorico(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+  renderHistorico();
+}
+
+function salvarNoHistorico() {
+  if (!temDados()) {
+    showToast('✗ Preencha o relato antes de salvar');
+    return;
+  }
+  const tipo = TIPOS_INCIDENTE.find(t => t.value === estado.tipoIncidente);
+  const agora = new Date();
+  const registro = {
+    id: Date.now(),
+    dataHora: agora.toLocaleString('pt-BR'),
+    tipoIncidente: tipo ? tipo.label : '',
+    tipoValue: estado.tipoIncidente,
+    relato: document.getElementById('relato').value,
+    relatorio: gerarRelatorio(),
+  };
+  const lista = lerHistorico();
+  lista.unshift(registro);
+  gravarHistorico(lista);
+  showToast('✓ Relato salvo no histórico');
+}
+
+// ====== ABAS ======
+function mudarAba(aba) {
+  abaAtiva = aba;
+  ['todos','ato','golpe','outros'].forEach(a => {
+    document.getElementById('tab' + a.charAt(0).toUpperCase() + a.slice(1)).classList.toggle('active', a === aba);
+    document.getElementById('panel' + a.charAt(0).toUpperCase() + a.slice(1)).classList.toggle('active', a === aba);
+  });
+  renderHistorico();
+}
+
+function renderHistorico() {
+  const lista = lerHistorico();
+  const busca = (document.getElementById('buscaHist').value || '').toLowerCase();
+
+  // Contagens
+  const countAto    = lista.filter(r => tipoParaAba(r.tipoIncidente) === 'ato').length;
+  const countGolpe  = lista.filter(r => tipoParaAba(r.tipoIncidente) === 'golpe').length;
+  const countOutros = lista.filter(r => tipoParaAba(r.tipoIncidente) === 'outros').length;
+  document.getElementById('countTodos').textContent  = lista.length;
+  document.getElementById('countAto').textContent    = countAto;
+  document.getElementById('countGolpe').textContent  = countGolpe;
+  document.getElementById('countOutros').textContent = countOutros;
+  document.getElementById('subHistorico').textContent =
+    lista.length + ' relato(s) salvo(s) · ' + countAto + ' invasão · ' + countGolpe + ' golpe';
+
+  // Filtro por aba + busca
+  let filtrada = lista;
+  if (abaAtiva !== 'todos') {
+    filtrada = filtrada.filter(r => tipoParaAba(r.tipoIncidente) === abaAtiva);
+  }
+  if (busca) {
+    filtrada = filtrada.filter(r =>
+      (r.relato || '').toLowerCase().includes(busca) ||
+      (r.tipoIncidente || '').toLowerCase().includes(busca) ||
+      (r.relatorio || '').toLowerCase().includes(busca)
+    );
+  }
+
+  const panelId = 'panel' + abaAtiva.charAt(0).toUpperCase() + abaAtiva.slice(1);
+  const container = document.getElementById(panelId);
+
+  if (filtrada.length === 0) {
+    container.innerHTML = '<div class="historico-empty">' +
+      (lista.length === 0
+        ? 'Nenhum relato salvo ainda.<br>Preencha um relato e clique em "💾 Salvar".'
+        : 'Nenhum relato encontrado.') +
+      '</div>';
+    return;
+  }
+
+  container.innerHTML = filtrada.map(r => {
+    const resumo = r.relato ? r.relato.substring(0, 140) + (r.relato.length > 140 ? '...' : '') : '(sem relato)';
+    const abaClasse = tipoParaAba(r.tipoIncidente);
+    return '<div class="hist-item">' +
+      '<div class="hist-item-top">' +
+        '<span class="hist-date">' + escapeHtml(r.dataHora) + '</span>' +
+        (r.tipoIncidente ? '<span class="hist-tipo ' + abaClasse + '">' + escapeHtml(r.tipoIncidente) + '</span>' : '') +
+      '</div>' +
+      '<div class="hist-resumo">' + escapeHtml(resumo) + '</div>' +
+      '<div class="hist-actions">' +
+        '<button class="hist-btn" onclick="copiarDoHistorico(' + r.id + ')">📋 Copiar</button>' +
+        '<button class="hist-btn" onclick="carregarDoHistorico(' + r.id + ')">📂 Carregar</button>' +
+        '<button class="hist-btn" onclick="exportarUm(' + r.id + ')">⬇ .txt</button>' +
+        '<button class="hist-btn danger" onclick="removerDoHistorico(' + r.id + ')">🗑</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function copiarDoHistorico(id) {
+  const r = lerHistorico().find(x => x.id === id);
+  if (!r) return;
+  const temp = document.createElement('textarea');
+  temp.value = r.relatorio;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand('copy');
+  document.body.removeChild(temp);
+  showToast('✓ Relatório copiado');
+}
+
+function carregarDoHistorico(id) {
+  const r = lerHistorico().find(x => x.id === id);
+  if (!r) return;
+  if (temDados() && !confirm('Isso vai substituir o que você está preenchendo agora. Continuar?')) return;
+  const tipoObj = TIPOS_INCIDENTE.find(t => t.label === r.tipoIncidente);
+  estado.tipoIncidente = tipoObj ? tipoObj.value : '';
+  document.getElementById('relato').value = r.relato || '';
+  renderTipos();
+  atualizarPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('✓ Relato carregado');
+}
+
+function removerDoHistorico(id) {
+  if (!confirm('Remover esse relato do histórico?')) return;
+  gravarHistorico(lerHistorico().filter(r => r.id !== id));
+  showToast('✓ Removido');
+}
+
+function limparHistorico() {
+  if (!confirm('Remover TODOS os relatos do histórico? Essa ação não pode ser desfeita.')) return;
+  gravarHistorico([]);
+  showToast('✓ Histórico limpo');
+}
+
+function exportarUm(id) {
+  const r = lerHistorico().find(x => x.id === id);
+  if (!r) return;
+  baixarArquivo('=== RELATO ' + r.dataHora + ' ===\n\n' + r.relatorio, 'relato_' + r.id + '.txt');
+}
+
+function exportarTudo() {
+  const lista = lerHistorico();
+  if (lista.length === 0) { showToast('✗ Nenhum relato no histórico'); return; }
+  const conteudo = lista.map(r => '=== ' + r.dataHora + ' ===\n' + r.relatorio).join('\n\n' + '='.repeat(50) + '\n\n');
+  baixarArquivo(conteudo, 'relatos_csi_' + new Date().toISOString().slice(0,10) + '.txt');
+  showToast('✓ Exportados ' + lista.length + ' relatos');
+}
+
+function baixarArquivo(conteudo, nome) {
+  const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ====== LIMPAR FORMULÁRIO ======
+function limpar() {
+  if (!confirm('Limpar o formulário? O histórico salvo não será afetado.')) return;
+  estado = { tipoIncidente: '' };
+  document.getElementById('relato').value = '';
+  renderTipos();
+  atualizarPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ====== INICIALIZAÇÃO ======
+renderTipos();
+renderHistorico();
+document.getElementById('relato').addEventListener('input', atualizarPreview);
+</script>
+
+</body>
+</html>
